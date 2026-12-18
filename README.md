@@ -4,6 +4,12 @@
 
 > 仓库定位：整理日常开发中最容易踩坑的真实问题与可复用清单，不堆概念、不搬运整篇官方文档。
 
+> **完整中文排错与订阅指南（持续更新）**  
+> - [Codex 选档指南：Plus / Pro100 / Pro200 额度实测对比](https://china-models.com/tutorials/codex-plus-or-pro?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_tier_v1)
+> - [Codex 额度不够用怎么办？查用量与减少返工清单](https://china-models.com/tutorials/codex-task-budget?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_budget_v1)
+> - [Codex 订阅与额度开通指南（国内可用路径与报销发票说明）](https://china-models.com/tutorials/codex-subscription-recharge-guide?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_sub_v1)
+> - [ChatGPT / Codex 套餐价格与自助开通入口（Steadflow）](https://china-models.com/pricing?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_pricing_v1)
+
 ---
 
 ## 目录
@@ -64,7 +70,7 @@
 
 如需更完整的中文说明与订阅档位对比，可参考以下持续维护的中文指南：
 
-- [用 Codex 该开 Plus 还是 Pro（用量面板选档指南）](https://china-models.com/tutorials/codex-plus-or-pro)
-- [ChatGPT 付款被拒（Payment not approved）原因与解决路径](https://china-models.com/tutorials/gpt-payment-not-approved)
-- [ChatGPT 提示「已达到设备使用上限」怎么处理](https://china-models.com/tutorials/chatgpt-device-limit-reached)
-- [ChatGPT Plus / Pro 个人账号订阅与报销发票说明](https://china-models.com/tutorials/chatgpt-invoice-guide)
+- [用 Codex 该开 Plus 还是 Pro（用量面板选档指南）](https://china-models.com/tutorials/codex-plus-or-pro?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_bot_tier_v1)
+- [ChatGPT 付款被拒（Payment not approved）原因与解决路径](https://china-models.com/tutorials/gpt-payment-not-approved?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_bot_pay_v1)
+- [ChatGPT 提示「已达到设备使用上限」怎么处理](https://china-models.com/tutorials/chatgpt-device-limit-reached?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_bot_device_v1)
+- [ChatGPT Plus / Pro 个人账号订阅与报销发票说明](https://china-models.com/tutorials/chatgpt-invoice-guide?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_bot_invoice_v1)
