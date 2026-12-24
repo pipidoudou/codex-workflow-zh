@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pipidoudou.github.io/codex-workflow-zh/sitemap.xml

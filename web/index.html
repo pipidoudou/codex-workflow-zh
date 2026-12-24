@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace &amp; Quota Studio｜ChatGPT 桌面端（Chat / Work / Codex）本地离线额度体检与配置生成器</title>
+  <meta name="description" content="100% 浏览器本地离线运行的 ChatGPT 官方桌面端（Chat / Work / Codex）效率工具箱：支持 conversations.json 历史会话额度刺客诊断、报错日志无损瘦身、AGENTS.md 可视化规则生成与新版 config.toml 语法迁移校验。" />
+  <link rel="canonical" href="https://pipidoudou.github.io/codex-workflow-zh/" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #ccfbf1;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-text: #b91c1c;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-inline-size: 1080px;
+      margin-inline: auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-block-end: 1.5rem;
+      box-shadow: 0 1px 3px rgb(15 23 42 / 0.05);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-neutral {
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 2.8vw, 1.95rem);
+      line-height: 1.25;
+      margin: 0 0 0.5rem;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Accessible single-row scrollable tablist */
+    .tabs-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgb(15 23 42 / 0.04);
+    }
+
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-alt);
+      scroll-snap-type: inline proximity;
+      scrollbar-width: thin;
+    }
+
+    [role="tab"] {
+      flex: none;
+      position: relative;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.95rem;
+      padding: 0.95rem 1.25rem;
+      cursor: pointer;
+      scroll-snap-align: start;
+      white-space: nowrap;
+    }
+
+    [role="tab"]:hover {
+      color: var(--text);
+    }
+
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* Styles live on .panel-inner, never on [role="tabpanel"] so hidden="until-found" leaves zero empty box */
+    .panel-inner {
+      padding: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 0.65rem;
+      font-size: 1.05rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-block-end: 0.35rem;
+    }
+
+    textarea, select, input[type="text"] {
+      inline-size: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    select {
+      font-family: var(--font-sans);
+    }
+
+    textarea {
+      min-block-size: 170px;
+      resize: vertical;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      background: var(--surface);
+      margin-block-end: 1rem;
+      transition: border-color 0.15s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-block-start: 0.75rem;
+    }
+
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      min-inline-size: 24px;
+      min-block-size: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.btn:hover { background: var(--accent-hover); }
+    button.btn-outline {
+      background: var(--surface);
+      color: var(--accent);
+    }
+    button.btn-outline:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Accessible Copy Button + Live Status Bubble */
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .copy-button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-inline-size: 28px;
+      min-block-size: 36px;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .copy-button:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-button .icon-check { display: none; }
+    .copy-button[data-copied] { border-color: var(--accent); color: var(--accent); }
+    .copy-button[data-copied] .icon-copy { display: none; }
+    .copy-button[data-copied] .icon-check { display: inline; }
+    .copy-button[data-failed] { border-color: var(--danger-text); color: var(--danger-text); }
+
+    .tip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-block: 0.85rem;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .stat-label { font-size: 0.76rem; color: var(--muted); }
+    .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .stat-val.good { color: var(--accent); }
+
+    .check-group {
+      display: grid;
+      gap: 0.45rem;
+      margin-block: 0.75rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-block-top: 0.75rem;
+    }
+
+    .slider-group { margin-block-end: 0.85rem; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    input[type="range"] { inline-size: 100%; accent-color: var(--accent); }
+
+    /* Container-query responsive table */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(420px, 75vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      margin-block-top: 0.85rem;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+    }
+
+    caption {
+      text-align: start;
+      font-weight: 700;
+      padding: 0.65rem 0.85rem;
+      background: var(--surface-alt);
+      border-block-end: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 0.6rem 0.85rem;
+      text-align: start;
+      border-block-end: 1px solid var(--surface-alt);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-alt);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin: 0.65rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+      tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-alt); }
+      table {
+        --label-2: "消息轮数";
+        --label-3: "累计上下文开销";
+        --label-4: "建议操作";
+      }
+      td:nth-child(2)::before { content: var(--label-2) "："; font-weight: 600; }
+      td:nth-child(3)::before { content: var(--label-3) "："; font-weight: 600; }
+      td:nth-child(4)::before { content: var(--label-4) "："; font-weight: 600; }
+    }
+
+    footer.resources {
+      margin-block-start: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    footer.resources h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+    }
+
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 0.75rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .res-grid li a {
+      display: block;
+      padding: 0.75rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .res-grid li a:hover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .res-grid li a strong {
+      display: block;
+      color: var(--accent);
+      margin-block-end: 0.2rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge">🔒 100% 浏览器本地离线运行 · 零数据上传</span>
+        <span class="badge badge-neutral">适配统一 ChatGPT 桌面端（Chat · Work · Codex）</span>
+        <span class="badge badge-neutral">MIT 开源免费工具</span>
+      </div>
+      <h1>Workspace &amp; Quota Studio：ChatGPT 桌面工作区配置与本地额度体检箱</h1>
+      <p class="subtitle">
+        无需登录、不调后端接口：直接在浏览器本地扫描 <code>conversations.json</code> 揪出吃光 5 小时共享额度的超长会话、一键清洗冗余报错日志、可视化生成防失忆 <code>AGENTS.md</code>，并自动校验新版桌面端 <code>config.toml</code>。
+      </p>
+    </header>
+
+    <main class="tabs-shell">
+      <div class="tablist" focusgroup="tablist nomemory" role="tablist" aria-label="桌面端工作区实用工具切换">
+        <button type="button" role="tab" id="tab-slim" aria-selected="true" focusgroupstart>1. 离线额度刺客体检 &amp; 日志瘦身</button>
+        <button type="button" role="tab" id="tab-agents" aria-selected="false">2. AGENTS.md 防失忆规则生成器</button>
+        <button type="button" role="tab" id="tab-config" aria-selected="false">3. config.toml 迁移校验 &amp; 5h 选档测算</button>
+      </div>
+
+      <!-- Panel 1: Offline Quota Audit & Prompt/Log Slimmer -->
+      <section role="tabpanel" id="panel-slim" aria-labelledby="tab-slim">
+        <div class="panel-inner">
+          <div class="dropzone" id="json-dropzone">
+            <strong>📂 可选：拖入或选择 ChatGPT 导出的 <code>conversations.json</code> 离线定位「额度刺客」</strong>
+            <p style="margin:0.35rem 0 0.65rem;font-size:0.84rem;color:var(--muted);">文件仅在您的当前浏览器内存中通过 <code>FileReader</code> 解析，断网亦可运行，绝不发送至任何服务器。</p>
+            <input type="file" id="json-file-input" accept=".json,application/json" aria-label="选择本地 conversations.json 文件" />
+            <button type="button" class="btn btn-outline" id="load-demo-json" style="margin-inline-start:0.5rem;">加载示例数据体验</button>
+          </div>
+
+          <div id="json-audit-result" hidden>
+            <div tabindex="0" role="region" aria-labelledby="audit-table-caption" class="table-wrapper">
+              <table>
+                <caption id="audit-table-caption">本地高耗额长会话 Top 5（多轮上下文滚雪球排行）</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">会话标题</th>
+                    <th scope="col">消息轮数</th>
+                    <th scope="col">累计重发开销估算</th>
+                    <th scope="col">省额度建议</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-block-top:1.25rem;">
+            <div class="card">
+              <h2>粘贴待发送的长报错堆栈 / 终端输出 / 冗长草稿</h2>
+              <label class="field-label" for="raw-log-input">原始文本（自动剔除 ANSI 颜色码、安装进度条、重复 node_modules 堆栈与空行）</label>
+              <textarea id="raw-log-input" placeholder="粘贴 npm/pnpm/python 几百行报错、或准备发给 ChatGPT Work / Codex 的超长文本..."></textarea>
+              <div class="btn-row">
+                <button type="button" class="btn" id="btn-run-slim">立即无损瘦身 + 生成交接卡</button>
+                <button type="button" class="btn btn-outline" id="btn-fill-sample-log">填入典型冗余报错示例</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>瘦身结果 &amp; 10 行跨会话无损交接卡</h2>
+              <div class="stats-bar">
+                <div class="stat-box">
+                  <div class="stat-label">原始估算 Token</div>
+                  <div class="stat-val" id="stat-before">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">清洗后 Token</div>
+                  <div class="stat-val good" id="stat-after">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">单轮节省额度</div>
+                  <div class="stat-val good" id="stat-saved">0%</div>
+                </div>
+              </div>
+              <label class="field-label" for="slim-log-output">可直接复制进新窗口（New Chat）的精简输出</label>
+              <textarea id="slim-log-output" readonly></textarea>
+              <div class="btn-row">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="slim-log-output">
+                    <span class="icon-copy" aria-hidden="true">📋</span>
+                    <span class="icon-check" aria-hidden="true">✅</span>
+                    复制精简文本
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+                <button type="button" class="btn btn-outline" id="btn-make-handoff">生成「上下文已满」10 行续聊交接指令</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Visual AGENTS.md Generator -->
+      <section role="tabpanel" id="panel-agents" aria-labelledby="tab-agents" hidden="until-found">
+        <div class="panel-inner">
+          <div class="grid-2">
+            <div class="card">
+              <h2>选择桌面工作区场景（办公非技术 &amp; 研发双模式）</h2>
+              <label class="field-label" for="agents-preset">1. 文件夹核心用途预设</label>
+              <select id="agents-preset">
+                <option value="office-excel">📊 桌面办公：Excel / CSV 销售与经营数据汇总分析</option>
+                <option value="office-doc">📝 桌面办公：周报、会议纪要与多文档交叉提炼</option>
+                <option value="office-contract">📑 桌面办公：PDF 合同 / 方案审阅与风险条款核对</option>
+                <option value="dev-web">💻 研发工程：TypeScript / Vue / React Web 项目协作</option>
+                <option value="dev-python">🐍 研发工程：Python 数据处理与自动化脚本工作区</option>
+              </select>
+
+              <label class="field-label" for="agents-custom-dir" style="margin-block-start:0.8rem;">2. 关键输出目录或文件名约定（可选）</label>
+              <input type="text" id="agents-custom-dir" value="output/（禁止直接覆盖原始素材文件）" />
+
+              <div class="check-group" role="group" aria-label="省额度与防返工护栏规则">
+                <span class="field-label" style="margin:0;">3. 勾选防失忆与省共享额度硬护栏</span>
+                <label class="check-item"><input type="checkbox" id="chk-plan" checked /> 先输出 ≤5 行执行计划，确认后再做大段生成或批量改动（大幅减少返工耗额）</label>
+                <label class="check-item"><input type="checkbox" id="chk-readonly" checked /> 严禁直接覆盖原文件，所有新产出统一写入独立结果文件</label>
+                <label class="check-item"><input type="checkbox" id="chk-concise" checked /> 禁用客套套话与重复复述背景，直接输出简体中文结论与表格</label>
+                <label class="check-item"><input type="checkbox" id="chk-handoff" checked /> 当单会话超过 12 轮时主动提示输出 10 行进度摘要并切换新会话</label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>实时生成的 <code>AGENTS.md</code>（放入本地项目文件夹根目录即生效）</h2>
+              <textarea id="agents-md-output" style="min-block-size:290px;"></textarea>
+              <div class="btn-row">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="agents-md-output">
+                    <span class="icon-copy" aria-hidden="true">📋</span>
+                    <span class="icon-check" aria-hidden="true">✅</span>
+                    一键复制 AGENTS.md
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+                <button type="button" class="btn" id="btn-download-agents">⬇️ 下载 AGENTS.md 文件</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: config.toml Validator & 5h Shared Quota Simulator -->
+      <section role="tabpanel" id="panel-config" aria-labelledby="tab-config" hidden="until-found">
+        <div class="panel-inner">
+          <div class="grid-2">
+            <div class="card">
+              <h2>新版桌面端 <code>config.toml</code> 语法诊断与迁移转换</h2>
+              <label class="field-label" for="toml-input">粘贴现有的 <code>~/.codex/config.toml</code>（自动检测顶层 <code>base_url</code> 失效等报错）</label>
+              <textarea id="toml-input">model = "gpt-5.4"
+base_url = "https://api.openai.com/v1"
+approval_policy = "on-request"</textarea>
+              <div class="btn-row">
+                <button type="button" class="btn" id="btn-fix-toml">诊断并转换为新版合规配置</button>
+              </div>
+              <div id="toml-diagnosis" class="alert-box" role="status">点击上方按钮检测顶层配置兼容性与 <code>OPENAI_API_KEY</code> 环境变量冲突提示。</div>
+              <label class="field-label" for="toml-output" style="margin-block-top:0.75rem;">修复后的 <code>config.toml</code></label>
+              <textarea id="toml-output" readonly style="min-block-size:135px;"></textarea>
+              <div class="btn-row">
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="toml-output">
+                    <span class="icon-copy" aria-hidden="true">📋</span>
+                    <span class="icon-check" aria-hidden="true">✅</span>
+                    复制修复后配置
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Chat / Work / Codex 5 小时共享额度池客观负载测算</h2>
+              <p style="margin:0 0 0.85rem;font-size:0.86rem;color:var(--muted);">合并后三模式共用同一份订阅配额。拖动滑块评估真实水位，不盲目升档：</p>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="rng-work">每日 Work 长文档 / 表格处理次数</label>
+                  <span id="val-work">4 次/天</span>
+                </div>
+                <input type="range" id="rng-work" min="0" max="25" value="4" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="rng-codex">每日 Codex 多文件任务 / 自动化轮次</label>
+                  <span id="val-codex">6 轮/天</span>
+                </div>
+                <input type="range" id="rng-codex" min="0" max="40" value="6" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="rng-turns">单会话平均连续追问轮数（越长越费额度）</label>
+                  <span id="val-turns">10 轮/会话</span>
+                </div>
+                <input type="range" id="rng-turns" min="3" max="45" value="10" />
+              </div>
+
+              <div class="alert-box" id="quota-verdict" style="background:var(--surface);border-color:var(--accent);color:var(--text);"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="resources" aria-labelledby="resources-heading">
+      <h2 id="resources-heading">延伸中文排错文档与个人订阅参考</h2>
+      <ul class="res-grid">
+        <li>
+          <a href="https://china-models.com/tutorials/chatgpt-desktop-app">
+            <strong>ChatGPT 官方桌面端下载安装与新版/Classic 排错</strong>
+            macOS / Windows 安装要求、快捷键冲突与卸载不退订边界说明
+          </a>
+        </li>
+        <li>
+          <a href="https://china-models.com/tutorials/chatgpt-plus-usage-limit">
+            <strong>Chat / Work / Codex 共享额度上限自检指南</strong>
+            Settings → Usage 面板读法、5 小时窗口重置规则与省流习惯
+          </a>
+        </li>
+        <li>
+          <a href="https://china-models.com/tutorials/chatgpt-context-window-full">
+            <strong>提示「上下文窗口已满」免删记忆 3 步无损续聊</strong>
+            区分单轮对话已满、账号长期记忆已满与订阅配额耗尽
+          </a>
+        </li>
+        <li>
+          <a href="https://china-models.com/tutorials/codex-plus-or-pro">
+            <strong>Plus vs Pro100 / Pro200 真实工作流选档对比</strong>
+            按周连续任务密度判断是否需要无 5 小时窗口限制的 Pro 档位
+          </a>
+        </li>
+        <li>
+          <a href="https://china-models.com/services/subscription-recharge">
+            <strong>国内本人原账号免密升级 / 续费服务说明（Steadflow）</strong>
+            不拼车、不索取账号密码，支持支付宝与企业报销电子发票
+          </a>
+        </li>
+        <li>
+          <a href="https://china-models.com/pricing">
+            <strong>ChatGPT Plus / Pro 三档月付实时价格与开票对比</strong>
+            查看 Plus、Pro100、Pro200 月度方案及 90 天订单自助查询
+          </a>
+        </li>
+      </ul>
+      <p style="margin:1rem 0 0;font-size:0.8rem;color:var(--muted);">
+        开源仓库：<a href="https://github.com/pipidoudou/codex-workflow-zh" style="color:var(--accent);">github.com/pipidoudou/codex-workflow-zh</a> · 所有本地文件与文本解析均在浏览器端离线执行。
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Accessible Tablist (Selection follows focus + hidden="until-found" beforematch sync)
+    const tablist = document.querySelector('[role="tablist"]');
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map((t) => document.getElementById('panel-' + t.id.replace('tab-', '')));
+
+    function selectTab(nextTab, moveFocus = false) {
+      tabs.forEach((tab, idx) => {
+        const active = tab === nextTab;
+        tab.setAttribute('aria-selected', String(active));
+        tab.toggleAttribute('focusgroupstart', active);
+        tab.tabIndex = active ? 0 : -1;
+        const panel = panels[idx];
+        if (active) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+        }
+      });
+      if (moveFocus) nextTab.focus();
+      nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.tabIndex = idx === 0 ? 0 : -1;
+      tab.addEventListener('click', () => selectTab(tab, false));
+      panels[idx].addEventListener('beforematch', () => selectTab(tab, false));
+    });
+
+    tablist.addEventListener('keydown', (e) => {
+      const current = tabs.indexOf(document.activeElement);
+      if (current === -1) return;
+      let targetIdx = -1;
+      if (e.key === 'ArrowRight') targetIdx = (current + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') targetIdx = (current - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') targetIdx = 0;
+      else if (e.key === 'End') targetIdx = tabs.length - 1;
+      if (targetIdx !== -1) {
+        e.preventDefault();
+        selectTab(tabs[targetIdx], true);
+      }
+    });
+
+    // 2. Invoker-compatible Copy Button with Async Clipboard + legacy fallback + VoiceOver repeat support
+    const copyTimers = new WeakMap();
+    let lastAnnouncement = '';
+
+    function legacyCopy(text) {
+      const prev = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: text });
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand('copy');
+      } finally {
+        field.remove();
+        prev?.focus?.({ preventScroll: true });
+      }
+    }
+
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      let message = ok ? '已复制' : '复制失败';
+      if (message === lastAnnouncement) message += '\u00A0';
+      lastAnnouncement = message;
+      tip.textContent = '';
+      void button.offsetWidth;
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(() => { tip.textContent = message; });
+      copyTimers.set(button, setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        tip.textContent = '';
+      }, 2000));
+    }
+
+    async function handleCopy(button, target) {
+      const text = target.matches('input, textarea') ? target.value.trim() : target.innerText.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch {
+        reportCopy(button, legacyCopy(text));
+      }
+    }
+
+    if ('CommandEvent' in window) {
+      document.addEventListener('command', (event) => {
+        if (event.command === '--copy') handleCopy(event.source, event.target);
+      }, true);
+    } else {
+      document.addEventListener('click', (event) => {
+        if (event.defaultPrevented) return;
+        const button = event.target.closest('button[command="--copy"]');
+        if (!button) return;
+        const target = document.getElementById(button.getAttribute('commandfor'));
+        if (target) handleCopy(button, target);
+      });
+    }
+
+    // 3. Engine 1: Offline conversations.json Quota Assassin Scanner & Log Slimmer
+    function estimateTokens(str) {
+      if (!str) return 0;
+      let cjk = 0;
+      for (const ch of str) {
+        if (ch.charCodeAt(0) > 0x2e80) cjk++;
+      }
+      const rest = str.length - cjk;
+      return Math.max(1, Math.round(cjk * 0.65 + rest / 3.8));
+    }
+
+    function renderConversationsAudit(list) {
+      const rows = [];
+      for (const conv of (Array.isArray(list) ? list : [])) {
+        const title = String(conv.title || '未命名对话').slice(0, 46);
+        let turns = 0;
+        let cumulativeChars = 0;
+        let runningChars = 0;
+        if (conv.mapping && typeof conv.mapping === 'object') {
+          for (const node of Object.values(conv.mapping)) {
+            const parts = node?.message?.content?.parts;
+            if (Array.isArray(parts)) {
+              const text = parts.filter((p) => typeof p === 'string').join('\n');
+              if (text.trim()) {
+                turns++;
+                runningChars += text.length;
+                cumulativeChars += runningChars;
+              }
+            }
+          }
+        } else if (Array.isArray(conv.messages)) {
+          for (const m of conv.messages) {
+            const text = String(m.text || m.content || '');
+            turns++;
+            runningChars += text.length;
+            cumulativeChars += runningChars;
+          }
+        }
+        if (turns > 0) {
+          rows.push({
+            title,
+            turns,
+            cumTokens: Math.round(cumulativeChars / 3.2),
+          });
+        }
+      }
+      rows.sort((a, b) => b.cumTokens - a.cumTokens);
+      const top = rows.slice(0, 5);
+      const tbody = document.getElementById('audit-tbody');
+      tbody.textContent = '';
+      for (const item of top) {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = item.title;
+        const tdTurns = document.createElement('td');
+        tdTurns.textContent = item.turns + ' 轮';
+        const tdCost = document.createElement('td');
+        tdCost.textContent = '~' + item.cumTokens.toLocaleString() + ' Tokens';
+        const tdAdvice = document.createElement('td');
+        tdAdvice.textContent = item.turns >= 20
+          ? '⚠️ 严重滚雪球：立即提取 10 行摘要开新窗口，单轮可省 70%+ 配额'
+          : '建议单任务完结后归档并新建独立会话';
+        tr.append(th, tdTurns, tdCost, tdAdvice);
+        tbody.append(tr);
+      }
+      document.getElementById('json-audit-result').hidden = top.length === 0;
+    }
+
+    document.getElementById('json-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          renderConversationsAudit(JSON.parse(String(reader.result)));
+        } catch {
+          alert('JSON 格式解析失败，请确认选择的是 ChatGPT 官方导出的 conversations.json 文件。');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    const dropzone = document.getElementById('json-dropzone');
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { renderConversationsAudit(JSON.parse(String(reader.result))); } catch {}
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('load-demo-json').addEventListener('click', () => {
+      renderConversationsAudit([
+        { title: 'Q4 华东区销售大表清洗与周报汇总（连追 38 轮）', messages: Array.from({ length: 38 }, (_, i) => ({ text: '表格字段修正与公式核对数据段 '.repeat(140) + i })) },
+        { title: '桌面端前端订单模块重构与单测排错（连追 29 轮）', messages: Array.from({ length: 29 }, (_, i) => ({ text: 'TypeScript stack trace and component diff '.repeat(120) + i })) },
+        { title: '2027 年度供应商合同风险审阅草稿', messages: Array.from({ length: 19 }, () => ({ text: '合同条款责任边界对比说明 '.repeat(95) })) },
+        { title: 'Python 批量合并 PDF 发票脚本调试', messages: Array.from({ length: 11 }, () => ({ text: 'Traceback line details '.repeat(60) })) },
+      ]);
+    });
+
+    function slimText(raw) {
+      const ansiRegex = /\x1B\[[0-?]*[ -/]*[@-~]/g;
+      const lines = raw.replace(ansiRegex, '').split(/\r?\n/);
+      const kept = [];
+      let skippedNodeModules = 0;
+      const seen = new Set();
+      for (const line of lines) {
+        const trimmed = line.trimEnd();
+        if (/^(Progress:|Packages:|\s*\[\s*[=#.-]+\s*\]|Downloading |Resolving packages|fetching )/i.test(trimmed)) continue;
+        if (/at .*node_modules\//.test(trimmed)) {
+          skippedNodeModules++;
+          if (skippedNodeModules > 2) continue;
+        }
+        if (!trimmed) {
+          if (kept[kept.length - 1] === '') continue;
+          kept.push('');
+          continue;
+        }
+        if (seen.has(trimmed) && trimmed.length > 35) continue;
+        seen.add(trimmed);
+        kept.push(trimmed);
+      }
+      if (skippedNodeModules > 2) {
+        kept.push(`... [已自动折叠 ${skippedNodeModules - 2} 行第三方 node_modules 重复内部堆栈]`);
+      }
+      return kept.join('\n').trim();
+    }
+
+    function runSlim() {
+      const raw = document.getElementById('raw-log-input').value;
+      const slimmed = slimText(raw);
+      const before = raw.trim() ? estimateTokens(raw) : 0;
+      const after = slimmed ? estimateTokens(slimmed) : 0;
+      const pct = before > 0 ? Math.max(0, Math.round((1 - after / before) * 100)) : 0;
+      document.getElementById('stat-before').textContent = before.toLocaleString();
+      document.getElementById('stat-after').textContent = after.toLocaleString();
+      document.getElementById('stat-saved').textContent = pct + '%';
+      document.getElementById('slim-log-output').value = slimmed;
+    }
+
+    document.getElementById('btn-run-slim').addEventListener('click', runSlim);
+    document.getElementById('btn-fill-sample-log').addEventListener('click', () => {
+      document.getElementById('raw-log-input').value = [
+        'Progress: resolved 482, reused 470, downloaded 12, added 482, done',
+        'Downloading registry.npmjs.org/vite/5.4.21: [====================] 100%',
+        'Error: Build failed in src/pages/CheckoutSummary.ts:42:15',
+        'TypeError: Cannot read properties of undefined (reading "invoiceAmount")',
+        '    at formatTierPrice (/workspace/app/src/pages/CheckoutSummary.ts:42:15)',
+        '    at renderCard (/workspace/app/src/components/OfferGrid.ts:88:9)',
+        '    at callWithErrorHandling (/workspace/app/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:199:19)',
+        '    at callWithAsyncErrorHandling (/workspace/app/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:206:17)',
+        '    at Component.mount (/workspace/app/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:4112:24)',
+        '    at flushJobs (/workspace/app/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5219:11)',
+        '    at processTicksAndRejections (/workspace/app/node_modules/internal/task_queues.js:95:5)',
+        'TypeError: Cannot read properties of undefined (reading "invoiceAmount")',
+      ].join('\n');
+      runSlim();
+    });
+
+    document.getElementById('btn-make-handoff').addEventListener('click', () => {
+      const core = slimText(document.getElementById('raw-log-input').value);
+      document.getElementById('slim-log-output').value = [
+        '【跨会话无损交接卡 · 请基于以下上下文直接继续，无需复述背景】',
+        '1. 当前目标：<一句话填写本轮要完成的文档/表格/代码修复目标>',
+        '2. 已确认约束：保持现有格式与对外接口不变，改动前先给 3 行最小方案。',
+        '3. 关键上下文 / 精简报错片段：',
+        core || '<在此粘贴最后一段正文或核心报错>',
+        '4. 下一步唯一动作：请直接给出定位结论与修改结果。',
+      ].join('\n');
+    });
+
+    // 4. Engine 2: Visual AGENTS.md Generator
+    const PRESETS = {
+      'office-excel': {
+        role: '经营数据分析与表格核对助手（面向 ChatGPT Work 桌面文件协作）',
+        rules: [
+          '读取 Excel / CSV 前先列出字段名、总行数与缺失值概况，确认口径一致再出汇总表。',
+          '所有环比/同比、占比与金额求和必须附带核验公式，严禁估算编造数字。',
+          '输出结构固定为：3 条核心异动结论 → Markdown 汇总对比表 → 下周可执行动作。',
+        ],
+      },
+      'office-doc': {
+        role: '文档提炼、周报与会议纪要协作助手',
+        rules: [
+          '优先提取可量化结果、责任人与截止时间，剔除口语废话与空洞形容词。',
+          '跨多份文档整合时标注信息来源文件名，遇到前后口径冲突主动标红提示。',
+        ],
+      },
+      'office-contract': {
+        role: '合同与方案审阅核对助手',
+        rules: [
+          '逐条排查付款节点、违约责任上限、自动续约条款、知识产权归属与解约条件。',
+          '按「高风险需修改 / 中风险需确认 / 常规条款」三级表格输出原文摘录与修改建议。',
+        ],
+      },
+      'dev-web': {
+        role: 'TypeScript / 前端与全栈工程协作规范（适配 ChatGPT Work & Codex）',
+        rules: [
+          '修改代码前只读最小相关文件集，保持对外函数签名与现有单元测试兼容。',
+          '严禁引入未声明的新第三方依赖；完成后执行项目 typecheck 与单测命令验证。',
+        ],
+      },
+      'dev-python': {
+        role: 'Python 数据处理与自动化脚本工作区规范',
+        rules: [
+          '所有文件读写显式指定 encoding="utf-8"，处理大文件优先流式读取避免内存溢出。',
+          '关键转换步骤打印输入/输出行数对账日志，异常分支保留清晰错误上下文。',
+        ],
+      },
+    };
+
+    function buildAgentsMd() {
+      const key = document.getElementById('agents-preset').value;
+      const preset = PRESETS[key] || PRESETS['office-excel'];
+      const outDir = document.getElementById('agents-custom-dir').value.trim() || 'output/';
+      const lines = [
+        '# AGENTS.md — 桌面端工作区持久协作规则',
+        '',
+        `## 角色与核心定位`,
+        `- ${preset.role}`,
+        `- 产出目录约定：\`${outDir}\``,
+        '',
+        '## 领域执行标准',
+        ...preset.rules.map((r) => `- ${r}`),
+        '',
+        '## 省额度与防返工硬护栏',
+      ];
+      if (document.getElementById('chk-plan').checked) {
+        lines.push('- **先计划后执行**：执行多步骤修改或长篇生成前，先输出不超过 5 行的步骤清单，确认方向无误再展开。');
+      }
+      if (document.getElementById('chk-readonly').checked) {
+        lines.push('- **原文件保护**：严禁直接覆盖工作区内的原始输入文件，新生成结果统一写入新文件或指定输出目录。');
+      }
+      if (document.getElementById('chk-concise').checked) {
+        lines.push('- **高密度中文输出**：统一使用简体中文，省略寒暄与重复铺垫，直接给结论、差异点与可执行结果。');
+      }
+      if (document.getElementById('chk-handoff').checked) {
+        lines.push('- **防上下文滚雪球**：当单次对话超过 12 轮或上下文明显膨胀时，主动提示生成 10 行阶段交接摘要以便开启新会话。');
+      }
+      document.getElementById('agents-md-output').value = lines.join('\n');
+    }
+
+    ['agents-preset', 'agents-custom-dir', 'chk-plan', 'chk-readonly', 'chk-concise', 'chk-handoff'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', buildAgentsMd);
+      document.getElementById(id).addEventListener('change', buildAgentsMd);
+    });
+    buildAgentsMd();
+
+    document.getElementById('btn-download-agents').addEventListener('click', () => {
+      const blob = new Blob([document.getElementById('agents-md-output').value], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'AGENTS.md' });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // 5. Engine 3: config.toml Validator & 5h Shared Quota Simulator
+    function fixToml() {
+      const raw = document.getElementById('toml-input').value;
+      const issues = [];
+      const topBaseUrl = raw.match(/^\s*base_url\s*=\s*"([^"]+)"/m);
+      const modelMatch = raw.match(/^\s*model\s*=\s*"([^"]+)"/m);
+      const approvalMatch = raw.match(/^\s*approval_policy\s*=\s*"([^"]+)"/m);
+
+      if (topBaseUrl) {
+        issues.push('检测到已废弃的顶层 base_url：新版统一客户端不再识别顶层 base_url，必须迁移至 [model_providers.<name>] 并显式声明 wire_api = "responses"。');
+      }
+      if (/OPENAI_API_KEY/i.test(raw) || /api_key\s*=/i.test(raw)) {
+        issues.push('检测到显式 API Key 字段：若您希望使用个人 Plus / Pro 订阅额度池，请移除环境变量 OPENAI_API_KEY 并使用客户端账号登录态，避免被按 API 计费或报 401/429。');
+      }
+
+      const model = modelMatch ? modelMatch[1] : 'gpt-5.4';
+      const approval = approvalMatch ? approvalMatch[1] : 'on-request';
+      let fixed = '';
+      if (topBaseUrl && !/api\.openai\.com/i.test(topBaseUrl[1])) {
+        fixed = [
+          `model = "${model}"`,
+          `model_provider = "custom_provider"`,
+          `approval_policy = "${approval}"`,
+          '',
+          '[model_providers.custom_provider]',
+          'name = "Custom Responses Endpoint"',
+          `base_url = "${topBaseUrl[1]}"`,
+          'wire_api = "responses"',
+        ].join('\n');
+      } else {
+        fixed = [
+          '# 推荐个人 Plus / Pro 订阅桌面端标准配置（使用官方 OAuth 登录态共享额度池）',
+          `model = "${model}"`,
+          `approval_policy = "${approval}"`,
+          '',
+          '# 提示：请确保终端/系统未残留旧 OPENAI_API_KEY 环境变量，以免劫持桌面端订阅登录态',
+        ].join('\n');
+      }
+
+      document.getElementById('toml-diagnosis').textContent = issues.length
+        ? '⚠️ 诊断发现 ' + issues.length + ' 项隐患：' + issues.join(' ')
+        : '✅ 未发现废弃顶层 base_url，已为您生成适配统一桌面端的标准配置模板。';
+      document.getElementById('toml-output').value = fixed;
+    }
+
+    document.getElementById('btn-fix-toml').addEventListener('click', fixToml);
+    fixToml();
+
+    function updateQuotaSim() {
+      const work = Number(document.getElementById('rng-work').value);
+      const codex = Number(document.getElementById('rng-codex').value);
+      const turns = Number(document.getElementById('rng-turns').value);
+      document.getElementById('val-work').textContent = work + ' 次/天';
+      document.getElementById('val-codex').textContent = codex + ' 轮/天';
+      document.getElementById('val-turns').textContent = turns + ' 轮/会话';
+
+      const turnFactor = turns > 15 ? 1 + (turns - 15) * 0.07 : 1;
+      const score = Math.round((work * 4.5 + codex * 3.8) * turnFactor);
+      const el = document.getElementById('quota-verdict');
+
+      if (score <= 18) {
+        el.innerHTML = '<strong>测算结论：免费版 + 良好拆会话习惯即可满足（负载指数 ' + score + '）</strong><br>您当前频次较轻，只要把单次长对话控制在 10 轮以内，暂无需付费升级。';
+      } else if (score <= 75) {
+        el.innerHTML = '<strong>测算结论：Plus 档位完全够用，无需盲目升 Pro（负载指数 ' + score + '）</strong><br>' +
+          (turns > 16 ? '💡 注意：您单会话平均达 ' + turns + ' 轮，只要配合本工具箱的「10 行交接卡 + AGENTS.md」拆短会话，Plus 的 5 小时共享窗口足够支撑日常办公与开发。' : '当前节奏与 Plus 5 小时滚动窗口高度匹配，性价比最高。');
+      } else if (score <= 165) {
+        el.innerHTML = '<strong>测算结论：高频连续工作流，容易在下午撞 Plus 5 小时上限，建议评估 Pro100（负载指数 ' + score + '）</strong><br>先尝试将单会话压至 ≤12 轮观察 3 天；若无返工仍每天在工作高峰被 5 小时窗口打断，再升级无 5 小时限制的 Pro100（5x 用量口径）更划算。';
+      } else {
+        el.innerHTML = '<strong>测算结论：全天候重度 Work + Codex 多任务并发，建议 Pro200（负载指数 ' + score + '）</strong><br>您的日均多文件与长文档吞吐极高，Pro200（20x 最高配额口径）可避免密集交付期中途停摆。';
+      }
+    }
+
+    ['rng-work', 'rng-codex', 'rng-turns'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateQuotaSim);
+    });
+    updateQuotaSim();
+  </script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 面向中文桌面办公用户与创作者/开发者的 **OpenAI 统一 ChatGPT 官方桌面客户端（Chat · Work · Codex 三合一）** 实战避坑清单：覆盖桌面端安装与重连排错、共享额度池省流习惯、高频报错速查与个人订阅选档对比。
 
 > **首屏速查导航（持续更新）**  
+> - 🧰 **[在线免费工具箱：ChatGPT 桌面端本地离线额度体检、日志瘦身与 `AGENTS.md` / `config.toml` 生成器（GitHub Pages）](https://pipidoudou.github.io/codex-workflow-zh/)**
 > - 🖥️ [ChatGPT 官方桌面端下载安装、重连卡死与 Work/Codex 模式排错](https://china-models.com/tutorials/chatgpt-desktop-app?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_desktop_v2)
 > - 📊 [Chat / Work / Codex 共享额度池省流技巧与 5 小时上限自检](https://china-models.com/tutorials/chatgpt-plus-usage-limit?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_usage_v2)
 > - ⚖️ [Plus vs Pro100 / Pro200 额度实测对比与按周选档指南](https://china-models.com/tutorials/codex-plus-or-pro?utm_source=github&utm_medium=referral&utm_campaign=p1_evergreen_202612&utm_content=github_readme_top_tier_v2)
